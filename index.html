@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momo's Where &amp; When｜位置與時間介係詞</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:'jf-openhuninn';
+  src:url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@2.1/font/jf-openhuninn-2.1.ttf') format('truetype'),
+      url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@2.0/font/jf-openhuninn-2.0.ttf') format('truetype'),
+      url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@1.1/font/jf-openhuninn-1.1.ttf') format('truetype');
+  font-display:swap;
+}
+:root{
+  --ink:#4a3b33; --cream:#fff8ec; --paper:#fffdf7;
+  --pink:#ffc2cf; --blue:#b3defa; --yellow:#ffe594; --mint:#c4ecd3;
+  --lav:#ddd0f7; --peach:#ffd6a3; --red:#f59aa9;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,1.35vw,40px)}
+body{
+  margin:0;height:100vh;overflow:hidden;color:var(--ink);
+  font-family:'Fredoka','jf-openhuninn','jf open 粉圓','金萱','PingFang TC','Microsoft JhengHei',sans-serif;
+  background:var(--cream);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.view{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;align-items:center;
+  padding:4.6rem 2rem 2.4vh;gap:1.3vh;z-index:1}
+.view.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* top bar */
+#topbar{position:fixed;top:0;left:0;right:0;height:4.2rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem;z-index:5}
+#vtitle{font-size:1.5rem;font-weight:700;display:flex;align-items:center;gap:.6rem}
+#vtitle small{font-weight:400;font-size:1.05rem;opacity:.75}
+.ctrls{display:flex;gap:.7rem}
+.ibtn{width:3.2rem;height:3.2rem;border:4px solid var(--ink);background:#fff;border-radius:50% 46% 52% 48%/48% 52% 46% 50%;
+  box-shadow:3px 4px 0 var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.ibtn svg{width:62%;height:62%}
+.ibtn.off{background:#eee5da}
+.ibtn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+
+/* sketchy buttons */
+.btn{font:inherit;color:var(--ink);background:#fff;border:4px solid var(--ink);
+  border-radius:255px 20px 225px 20px/20px 225px 20px 255px;box-shadow:4px 5px 0 var(--ink);
+  padding:.45em 1.1em;font-size:1.45rem;font-weight:600;cursor:pointer;transition:transform .1s,background .2s}
+.btn:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn small{display:block;font-size:.62em;font-weight:400;opacity:.8}
+.btn.sel{background:var(--yellow)}
+.btn.good{background:var(--mint);animation:bounce .5s}
+.btn.bad{background:#e8e0d8;opacity:.45;animation:shake .4s}
+.btn:disabled{cursor:default}
+@keyframes bounce{40%{transform:scale(1.12)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* home */
+#home{justify-content:flex-end}
+.hero{width:min(92vw,140vh);max-height:44vh}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:1.3rem;width:min(96vw,170vh)}
+.card{font:inherit;color:var(--ink);border:4px solid var(--ink);border-radius:28px 14px 30px 16px/16px 30px 14px 28px;
+  box-shadow:5px 6px 0 var(--ink);padding:.8rem .6rem 1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.card:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+.card svg{width:100%;height:16vh}
+.card b{font-size:1.55rem}
+.card span{font-size:1.05rem}
+.tag{font-size:.85rem;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:0 .6em}
+
+/* place learn */
+.stage{width:min(94vw,128vh);max-height:54vh;flex:0 1 auto}
+.sentence{font-size:2.6rem;font-weight:600;background:var(--paper);border:4px solid var(--ink);border-radius:20px 34px 18px 30px/30px 18px 34px 20px;
+  padding:.25em 1em;display:flex;align-items:center;gap:.6em;box-shadow:4px 5px 0 rgba(74,59,51,.25)}
+.sentence b{color:#d9546e;background:var(--yellow);padding:0 .25em;border-radius:12px}
+.sentence .zh{font-size:.55em;font-weight:400;opacity:.8}
+.spk{width:2.6rem;height:2.6rem;border:4px solid var(--ink);border-radius:50%;background:var(--blue);cursor:pointer;display:grid;place-items:center;padding:0}
+.spk svg{width:60%;height:60%}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+
+/* time learn */
+.info{width:min(94vw,150vh);background:var(--paper);border:4px solid var(--ink);border-radius:24px 40px 22px 36px/36px 22px 40px 24px;
+  padding:.8rem 1.4rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:4px 5px 0 rgba(74,59,51,.25)}
+.info h2{margin:0;font-size:1.9rem}
+.info p{margin:0;font-size:1.25rem}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem}
+.chip{font:inherit;font-size:1.5rem;font-weight:600;color:var(--ink);border:4px solid var(--ink);border-radius:30px;padding:.15em .8em;cursor:pointer;background:#fff}
+.chip:active{transform:scale(.94)}
+.mon{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer}
+.mon.chomp{animation:chomp .55s ease}
+.mon.no{animation:nope .5s ease}
+.mon.hi{animation:hop 1.6s ease-in-out infinite}
+@keyframes chomp{0%{transform:scale(1)}30%{transform:scale(1.18,.82)}60%{transform:scale(.9,1.12)}100%{transform:scale(1)}}
+@keyframes nope{20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(6deg)}}
+@keyframes hop{50%{transform:translateY(-4%) scale(1.03)}}
+
+/* games */
+.hud{display:flex;gap:.3rem;align-items:center}
+.hud svg{width:2.2rem;height:2.2rem}
+.q{font-size:1.4rem}
+.wordcard{font-size:4rem;font-weight:700;background:#fff;border:4px solid var(--ink);border-radius:30px 18px 34px 16px/16px 34px 18px 30px;
+  padding:.2em 1.2em;box-shadow:6px 7px 0 var(--ink);transform:rotate(-2deg)}
+.wordcard.fly{animation:fly .45s ease forwards}
+@keyframes fly{to{transform:translateY(40%) scale(.3);opacity:0}}
+.monrow{width:min(94vw,150vh);max-height:44vh}
+
+/* co-op */
+.sky{width:min(96vw,170vh);height:17vh;flex-shrink:0;border:4px solid var(--ink);border-radius:26px;background:linear-gradient(#d9f0ff,#fff4fa)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;width:min(96vw,170vh);flex:0 1 auto}
+.team{border:4px solid var(--ink);border-radius:30px 20px 34px 18px/18px 34px 20px 30px;padding:.6rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative}
+.team.a{background:#ffe4ea}.team.b{background:#e0f2fd}
+.team h3{margin:0;font-size:1.5rem;display:flex;align-items:center;gap:.5rem}
+.team .mini{width:100%;height:16vh}
+.team .tq{font-size:2rem;font-weight:600;text-align:center;min-height:1.6em;display:flex;align-items:center}
+.team .blank{display:inline-block;margin:0 .25em;min-width:3.5em;border-bottom:4px dashed var(--ink);text-align:center;color:#d9546e}
+.team.done{outline:6px dashed #7cc796;outline-offset:-14px}
+.helpbtn{background:var(--lav)}
+.bubble{position:absolute;top:-1.2rem;right:1rem;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:.1em .7em;font-size:1.2rem;font-weight:700;display:none}
+.bubble.on{display:block;animation:pop .3s}
+.timeclock{width:100%;height:16vh}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(74,59,51,.35);display:none;align-items:flex-end;justify-content:center;z-index:9;padding-bottom:6vh}
+#modal.on{display:flex}
+.mbox{background:var(--paper);border:4px solid var(--ink);border-radius:36px 24px 40px 22px/22px 40px 24px 36px;padding:1.4rem 3rem 1.8rem;text-align:center;box-shadow:8px 9px 0 var(--ink);animation:pop .4s}
+.mbox svg{width:min(50vw,60vh);height:30vh}
+.mbox h2{font-size:2.8rem;margin:.2rem 0}
+.mbox p{font-size:1.4rem;margin:.2rem 0 1rem}
+.confetti{position:fixed;top:-5vh;z-index:10;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+.hint{font-size:1.15rem;opacity:.8;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ===== shared hand-drawn pieces ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+
+  <!-- Momo the cat: anchor = bottom centre -->
+  <g id="momo">
+    <g transform="translate(-60,-140)" filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M90 120 C122 116 122 80 104 70" fill="none" stroke-width="11"/>
+      <path d="M90 120 C122 116 122 80 104 70" fill="none" stroke="#ffd29a" stroke-width="5"/>
+      <ellipse cx="60" cy="108" rx="37" ry="30" fill="#ffd29a"/>
+      <ellipse cx="60" cy="114" rx="20" ry="17" fill="#fff3df" stroke="none"/>
+      <path d="M30 96 q6 4 4 10 M90 96 q-6 4 -4 10" fill="none" stroke-width="3"/>
+      <ellipse cx="44" cy="135" rx="12" ry="6" fill="#fff3df"/>
+      <ellipse cx="76" cy="135" rx="12" ry="6" fill="#fff3df"/>
+      <path d="M25 44 L28 6 L56 26 Z" fill="#ffd29a"/>
+      <path d="M95 44 L92 6 L64 26 Z" fill="#ffd29a"/>
+      <path d="M31 30 L32 16 L44 26 Z" fill="#ffb3c1" stroke="none"/>
+      <path d="M89 30 L88 16 L76 26 Z" fill="#ffb3c1" stroke="none"/>
+      <circle cx="60" cy="52" r="36" fill="#ffd29a"/>
+      <path d="M50 20 q4 8 0 14 M60 18 v14 M70 20 q-4 8 0 14" fill="none" stroke="#e8a861" stroke-width="3"/>
+      <path d="M38 52 q8 -9 16 0" fill="none" stroke-width="4"/>
+      <path d="M66 52 q8 -9 16 0" fill="none" stroke-width="4"/>
+      <ellipse cx="36" cy="64" rx="8" ry="4.5" fill="#ffa3b5" stroke="none"/>
+      <ellipse cx="84" cy="64" rx="8" ry="4.5" fill="#ffa3b5" stroke="none"/>
+      <path d="M57 60 l3 3 l3 -3 z" fill="#ff8fa6" stroke-width="2"/>
+      <path d="M53 66 q3.5 4 7 0 q3.5 4 7 0" fill="none" stroke-width="3"/>
+      <path d="M22 58 l-14 -3 M22 64 l-14 2 M98 58 l14 -3 M98 64 l14 2" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- Box: anchor = bottom centre of the front face -->
+  <g id="boxBack">
+    <g filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-88 -130 L-118 -168 L-30 -160 L-6 -130 Z" fill="#f2c48d"/>
+      <path d="M88 -130 L118 -168 L30 -160 L6 -130 Z" fill="#f2c48d"/>
+      <path d="M-88 -130 L88 -130 L80 -118 L-80 -118 Z" fill="#a8784b"/>
+    </g>
+  </g>
+  <g id="boxFront">
+    <g filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-90 -130 L90 -130 L92 0 L-92 0 Z" fill="#f7d3a2"/>
+      <path d="M-18 -130 L-18 -86 L18 -86 L18 -130" fill="#fff1d8" stroke-width="2.5"/>
+      <path d="M-42 -56 q8 -8 16 0 M26 -56 q8 -8 16 0" fill="none" stroke-width="5.5"/>
+      <path d="M-12 -40 q12 10 24 0" fill="none" stroke-width="5.5"/>
+      <ellipse cx="-52" cy="-40" rx="9" ry="5" fill="#ffb3c1" stroke="none"/>
+      <ellipse cx="52" cy="-40" rx="9" ry="5" fill="#ffb3c1" stroke="none"/>
+    </g>
+  </g>
+
+  <!-- Ball: anchor = bottom -->
+  <g id="ball">
+    <g filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linecap="round">
+      <circle cx="0" cy="-46" r="45" fill="#b3defa"/>
+      <path d="M-44 -56 Q0 -30 44 -56" fill="none" stroke="#ff9fb3" stroke-width="10"/>
+      <path d="M-44 -56 Q0 -30 44 -56" fill="none"/>
+      <path d="M-20 -88 Q0 -60 22 -88" fill="none" stroke="#ffe594" stroke-width="9"/>
+      <circle cx="-20" cy="-66" r="6" fill="#fff" stroke="none"/>
+    </g>
+  </g>
+
+  <!-- icons -->
+  <g id="star">
+    <path d="M12 2 L15 9 L22.5 9.5 L16.8 14.2 L18.8 21.8 L12 17.6 L5.2 21.8 L7.2 14.2 L1.5 9.5 L9 9 Z" stroke="#4a3b33" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <g id="cloud">
+    <path d="M-70 0 C-100 0 -100 -40 -68 -42 C-66 -72 -24 -78 -12 -56 C0 -86 52 -80 52 -46 C86 -48 92 0 60 0 Z" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round" filter="url(#rough)"/>
+  </g>
+</defs>
+</svg>
+<div id="monDefs"></div>
+
+<!-- doodle background -->
+<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g opacity=".55" fill="none" stroke="#e9cdb6" stroke-width="4" stroke-linecap="round">
+    <path d="M90 120 q20 -30 40 0 t40 0"/><path d="M1400 90 q20 -30 40 0 t40 0"/>
+    <path d="M1480 760 q20 -30 40 0 t40 0"/><path d="M60 800 q20 -30 40 0 t40 0"/>
+  </g>
+  <g fill="#ffe7b8"><circle cx="260" cy="70" r="9"/><circle cx="1250" cy="160" r="7"/><circle cx="1530" cy="430" r="10"/><circle cx="40" cy="470" r="8"/><circle cx="820" cy="40" r="6"/></g>
+  <g fill="#ffd4de"><circle cx="560" cy="110" r="7"/><circle cx="1100" cy="60" r="10"/><circle cx="1560" cy="250" r="6"/><circle cx="120" cy="300" r="7"/></g>
+  <g fill="#cfe9fb"><circle cx="1000" cy="130" r="8"/><circle cx="380" cy="40" r="6"/><circle cx="1350" cy="580" r="7"/></g>
+</svg>
+
+<!-- top bar -->
+<div id="topbar">
+  <div id="vtitle">Momo's Where &amp; When <small>位置與時間介係詞</small></div>
+  <div class="ctrls">
+    <button class="ibtn" id="homeBtn" title="回首頁">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4a3b33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 L12 3 L21 11"/><path d="M5.5 9.5 V20 H18.5 V9.5" fill="#ffc2cf"/><path d="M10 20 v-5 h4 v5"/></svg>
+    </button>
+    <button class="ibtn off" id="musicBtn" title="音樂開關">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4a3b33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18 V5 L20 3 V16"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4" fill="#ffe594"/><ellipse cx="17.5" cy="16" rx="3" ry="2.4" fill="#ffe594"/><path id="muteX" d="M3 3 L21 21" stroke="#d9546e" stroke-width="2.8"/></svg>
+    </button>
+    <button class="ibtn" id="fsBtn" title="全螢幕">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4a3b33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 V3 H9 M15 3 H21 V9 M21 15 V21 H15 M9 21 H3 V15"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ================= HOME ================= -->
+<section class="view on" id="home">
+  <svg class="hero" viewBox="0 0 1200 420">
+    <g filter="url(#rough)">
+      <path d="M120 360 Q600 350 1080 362" stroke="#4a3b33" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <use href="#cloud" transform="translate(170,110) scale(.9)" fill="#fff"/>
+    <use href="#cloud" transform="translate(1040,90) scale(.75)" fill="#fff"/>
+    <text x="600" y="120" text-anchor="middle" font-size="96" font-weight="700" fill="#4a3b33" font-family="Fredoka,sans-serif">Where <tspan fill="#ef8aa0">&amp;</tspan> When</text>
+    <text x="600" y="172" text-anchor="middle" font-size="40" fill="#7a6658">和 Momo 一起學 in · on · at · under · behind ...</text>
+    <use href="#boxBack" transform="translate(470,360)"/>
+    <use href="#momo" transform="translate(470,316) scale(1)"/>
+    <use href="#boxFront" transform="translate(470,360)"/>
+    <use href="#ball" transform="translate(700,360)"/>
+    <g id="heroMons"></g>
+  </svg>
+  <div class="cards">
+    <button class="card" style="background:var(--pink)" data-go="place">
+      <svg viewBox="0 0 300 200"><use href="#boxBack" transform="translate(150,190) scale(.9)"/><use href="#boxFront" transform="translate(150,190) scale(.9)"/><use href="#momo" transform="translate(150,74) scale(.6)"/></svg>
+      <b>Where?</b><span>位置介係詞</span>
+    </button>
+    <button class="card" style="background:var(--blue)" data-go="time">
+      <svg viewBox="0 0 300 200"><use href="#monIN" transform="translate(80,190) scale(.75)"/><use href="#monON" transform="translate(190,190) scale(.6)"/><use href="#monAT" transform="translate(262,190) scale(.4)"/></svg>
+      <b>When?</b><span>時間介係詞</span>
+    </button>
+    <button class="card" style="background:var(--yellow)" data-go="g1">
+      <svg viewBox="0 0 300 200"><use href="#boxBack" transform="translate(130,190) scale(.75)"/><use href="#boxFront" transform="translate(130,190) scale(.75)"/><use href="#momo" transform="translate(240,190) scale(.6)"/><text x="235" y="60" font-size="60" font-weight="700" fill="#d9546e" font-family="Fredoka">?</text></svg>
+      <b>Game 1</b><span>Where is Momo?</span><span class="tag">全班 / 個人</span>
+    </button>
+    <button class="card" style="background:var(--mint)" data-go="g2">
+      <svg viewBox="0 0 300 200"><use href="#monIN" transform="translate(85,195) scale(.62)"/><use href="#monON" transform="translate(185,195) scale(.5)"/><use href="#monAT" transform="translate(255,195) scale(.33)"/></svg>
+      <b>Game 2</b><span>Time Sort</span><span class="tag">全班 / 分組</span>
+    </button>
+    <button class="card" style="background:var(--lav)" data-go="g3">
+      <svg viewBox="0 0 300 200" id="cardBalloon"></svg>
+      <b>Game 3</b><span>Balloon Team</span><span class="tag">兩隊合作</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= PLACE LEARN ================= -->
+<section class="view" id="place">
+  <svg class="stage" id="pStage" viewBox="0 0 800 460">
+    <ellipse cx="400" cy="420" rx="360" ry="34" fill="#ffe8cf"/>
+    <path d="M30 404 Q400 398 770 405" stroke="#4a3b33" stroke-width="5.5" fill="none" stroke-linecap="round" filter="url(#rough)"/>
+    <use href="#ball" transform="translate(650,404)"/>
+    <use id="pBoxBack" href="#boxBack" transform="translate(380,404)"/>
+    <g id="slotBack"></g>
+    <use id="pBoxFront" href="#boxFront" transform="translate(380,404)"/>
+    <g id="slotFront"><use id="pCat" href="#momo" transform="translate(170,404)"/></g>
+  </svg>
+  <div class="sentence"><span id="pSent">Momo is <b>next to</b> the box.</span><span class="zh" id="pZh">Momo 在箱子旁邊</span>
+    <button class="spk" id="pSpk"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3b33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="#fff"/><path d="M16.5 8.5 q3 3.5 0 7 M19 6 q5 6 0 12"/></svg></button>
+  </div>
+  <div class="row" id="pBtns"></div>
+  <div class="row">
+    <button class="btn" id="chantBtn" style="background:var(--lav)">Chant 跟著唸</button>
+    <button class="btn" id="hideBtn" style="background:var(--mint)">Hide! 猜猜 Momo 去哪</button>
+  </div>
+</section>
+
+<!-- ================= TIME LEARN ================= -->
+<section class="view" id="time">
+  <svg class="monrow" id="tStage" viewBox="0 0 1000 430"></svg>
+  <div class="info">
+    <h2 id="tTitle"></h2>
+    <p id="tTip"></p>
+    <div class="chips" id="tChips"></div>
+    <p class="hint" style="text-align:left">小提醒：the morning / the afternoon / the evening 用 <b>in</b>，但 night 用 <b>at</b>（at night）。</p>
+  </div>
+  <div class="row">
+    <button class="btn" id="hookBtn" style="background:var(--yellow)">Big IN, middle ON, tiny AT!</button>
+  </div>
+</section>
+
+<!-- ================= GAME 1 ================= -->
+<section class="view" id="g1">
+  <div class="hud" id="g1hud"></div>
+  <svg class="stage" id="g1Stage" viewBox="0 0 800 460" style="max-height:50vh"></svg>
+  <div class="sentence">Where is Momo? &nbsp;Momo is ______ the box.</div>
+  <div class="row" id="g1Opts"></div>
+</section>
+
+<!-- ================= GAME 2 ================= -->
+<section class="view" id="g2">
+  <div class="hud" id="g2hud"></div>
+  <p class="q">這個時間要用 in、on 還是 at？點對的那一個！</p>
+  <div class="wordcard" id="g2Word">Monday</div>
+  <svg class="monrow" id="g2Stage" viewBox="0 0 1000 380"></svg>
+</section>
+
+<!-- ================= GAME 3 CO-OP ================= -->
+<section class="view" id="g3">
+  <svg class="sky" id="sky" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet"></svg>
+  <p class="hint" style="margin:0">兩隊都答對才會進到下一題。答對的隊伍可以按「Help 幫隊友」刪掉對方一個錯誤選項。答錯會讓暴風雲靠近！</p>
+  <div class="teams">
+    <div class="team a" id="teamA">
+      <div class="bubble" id="bubA">Thank you!</div>
+      <h3>Team A 位置隊</h3>
+      <svg class="mini" id="aScene" viewBox="0 0 800 460"></svg>
+      <div class="tq" id="aQ"></div>
+      <div class="row" id="aOpts"></div>
+      <button class="btn helpbtn" id="aHelp" disabled>Help 幫隊友</button>
+    </div>
+    <div class="team b" id="teamB">
+      <div class="bubble" id="bubB">Thank you!</div>
+      <h3>Team B 時間隊</h3>
+      <svg class="timeclock" id="bPic" viewBox="0 0 400 180"></svg>
+      <div class="tq" id="bQ"></div>
+      <div class="row" id="bOpts"></div>
+      <button class="btn helpbtn" id="bHelp" disabled>Help 幫隊友</button>
+    </div>
+  </div>
+</section>
+
+<div id="modal"><div class="mbox"><svg id="mPic" viewBox="0 0 400 240"></svg><h2 id="mTitle"></h2><p id="mText"></p>
+  <div class="row"><button class="btn" id="mAgain" style="background:var(--yellow)">再玩一次 Again</button><button class="btn" id="mHome" style="background:var(--blue)">回首頁 Home</button></div></div></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+
+/* ---------- monsters (Big IN / Middle ON / Tiny AT) ---------- */
+const SK = 'filter="url(#rough)" stroke="#4a3b33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"';
+const T = (x, y, sz, t, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="${c || '#4a3b33'}" font-family="Fredoka,sans-serif">${t}</text>`;
+function grid() { let g = ''; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) g += `<rect x="${-62 + c * 32}" y="${-126 + r * 32}" width="22" height="24" rx="5" fill="${(r * 4 + c) % 5 === 2 ? '#ffc2cf' : '#fff'}" stroke-width="5.5"/>`; return g; }
+$('#monDefs').innerHTML = `<svg width="0" height="0" style="position:absolute"><defs>
+<g id="monIN"><g ${SK}>
+  <path d="M-84 -186 L84 -190 L88 2 L-88 0 Z" fill="#fff"/>
+  <path d="M-84 -186 L84 -190 L86 -138 L-86 -136 Z" fill="#a9d8f7"/>
+  <path d="M-50 -206 v18 M0 -208 v18 M50 -206 v18" stroke-width="7"/>
+  ${grid()}
+</g>${T(0, -147, 38, 'IN')}${T(0, -8, 17, 'MONTH · YEAR', '#7a6658')}</g>
+<g id="monON"><g ${SK}>
+  <path d="M-70 -168 L70 -170 L72 2 L-72 0 Z" fill="#fff"/>
+  <path d="M-70 -168 L70 -170 L71 -120 L-71 -118 Z" fill="#ffbccb"/>
+  <path d="M-36 -186 v16 M36 -188 v16" stroke-width="7"/>
+  <path d="M-60 -14 q30 8 60 -2 q30 -8 58 4" fill="none" stroke-width="5.5"/>
+</g>${T(0, -133, 40, 'ON')}${T(0, -48, 66, '5', '#d9546e')}${T(0, -24, 16, 'DAY', '#7a6658')}</g>
+<g id="monAT"><g ${SK}>
+  <path d="M-58 -150 q-30 -40 6 -54 q20 -6 34 14 Z" fill="#ffe08a"/>
+  <path d="M58 -150 q30 -40 -6 -54 q-20 -6 -34 14 Z" fill="#ffe08a"/>
+  <path d="M-46 -6 L-58 4 M46 -6 L58 4" stroke-width="8"/>
+  <circle cx="0" cy="-86" r="78" fill="#ffe08a"/>
+  <circle cx="0" cy="-86" r="58" fill="#fff"/>
+  <path d="M0 -86 L0 -124 M0 -86 L24 -72" stroke-width="7"/>
+  <circle cx="0" cy="-86" r="6" fill="#d9546e" stroke-width="3"/>
+</g>${T(0, -44, 24, 'AT')}</g>
+<g id="balloon"><g filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M0 -150 C-58 -150 -62 -80 -18 -52 L18 -52 C62 -80 58 -150 0 -150 Z" fill="#ffc2cf"/>
+  <path d="M0 -150 C-24 -130 -22 -70 -8 -52 M0 -150 C24 -130 22 -70 8 -52" fill="none" stroke-width="2.5"/>
+  <path d="M-28 -96 q28 8 56 0" fill="none" stroke="#fff" stroke-width="6"/>
+  <path d="M-16 -50 L-20 -28 M16 -50 L20 -28" fill="none" stroke-width="2.5"/>
+  <path d="M-26 -28 H26 L22 0 H-22 Z" fill="#f2c48d"/>
+</g><use href="#momo" transform="translate(0,-16) scale(.36)"/></g>
+</defs></svg>`;
+
+/* card balloon + hero monsters */
+$('#cardBalloon').innerHTML = `<use href="#cloud" transform="translate(70,170) scale(.6)" fill="#fff"/><use href="#cloud" transform="translate(240,190) scale(.5)" fill="#fff"/><use href="#balloon" transform="translate(150,190) scale(1.15)"/>`;
+$('#heroMons').innerHTML = `<use href="#monIN" transform="translate(900,360) scale(.75)"/><use href="#monON" transform="translate(1020,360) scale(.52)"/><use href="#monAT" transform="translate(1100,360) scale(.33)"/>`;
+
+/* ---------- audio: music + sfx ---------- */
+let actx, master, musicGain, sfxGain, musicOn = false, schedTimer = null, step = 0, nextT = 0;
+function ac() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = .9; master.connect(actx.destination);
+    musicGain = actx.createGain(); musicGain.gain.value = .8; musicGain.connect(master);
+    sfxGain = actx.createGain(); sfxGain.gain.value = 1; sfxGain.connect(master);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function tone(m, t, dur, type, vol, dest, slideTo) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz(m), t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(hz(slideTo), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + .02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest || sfxGain); o.start(t); o.stop(t + dur + .05);
+}
+const MEL = [72,null,76,79, 81,null,79,76, 77,null,76,74, 72,null,null,74,
+             76,null,79,81, 84,null,81,79, 77,76,74,null, 72,null,null,null];
+const CHORD = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+const BASS = [48,45,41,43];
+const SPB = 60 / 116 / 2;
+function playStep(s, t) {
+  const m = MEL[s];
+  if (m) tone(m, t, SPB * 1.7, 'triangle', .07, musicGain);
+  if (s % 8 === 0) {
+    const k = (s / 8) | 0;
+    tone(BASS[k], t, SPB * 7.5, 'sine', .11, musicGain);
+    CHORD[k].forEach(n => tone(n, t, SPB * 7.5, 'sine', .022, musicGain));
+  }
+  if (s % 4 === 2) tone(BASS[(s / 8) | 0] + 12, t, SPB * .9, 'sine', .04, musicGain);
+  if (s % 16 === 15) tone(96, t, .12, 'sine', .025, musicGain);
+}
+function sched() { const c = ac(); while (nextT < c.currentTime + .2) { playStep(step, nextT); nextT += SPB; step = (step + 1) % 32; } }
+function toggleMusic() {
+  musicOn = !musicOn;
+  $('#musicBtn').classList.toggle('off', !musicOn);
+  $('#muteX').style.display = musicOn ? 'none' : '';
+  if (musicOn) { const c = ac(); nextT = c.currentTime + .05; schedTimer = setInterval(sched, 40); }
+  else clearInterval(schedTimer);
+}
+const sfx = {
+  good() { const t = ac().currentTime; tone(76, t, .18, 'triangle', .25); tone(83, t + .1, .3, 'triangle', .25); tone(88, t + .2, .35, 'sine', .15); },
+  bad() { const t = ac().currentTime; tone(57, t, .35, 'square', .06, null, 50); },
+  pop() { const t = ac().currentTime; tone(84, t, .08, 'sine', .2, null, 96); },
+  chomp() { const t = ac().currentTime; tone(52, t, .1, 'square', .08); tone(48, t + .12, .1, 'square', .08); },
+  win() { const t = ac().currentTime; [72, 76, 79, 84, 88].forEach((n, i) => tone(n, t + i * .12, .4, 'triangle', .2)); },
+  help() { const t = ac().currentTime; tone(79, t, .15, 'sine', .2); tone(86, t + .12, .25, 'sine', .2); }
+};
+
+/* ---------- speech ---------- */
+let voice = null;
+function loadVoice() {
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /en-US/i.test(v.lang) && /Samantha|Google US|Jenny|Aria|Ava/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+function say(text, rate) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate || .82; u.pitch = 1.1; if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- place data ---------- */
+const POS = {
+  'in':          { x: 380, y: 334, s: 1,    back: true,  box: 0,    zh: '在箱子裡面' },
+  'on':          { x: 380, y: 276, s: 1,    back: false, box: 0,    zh: '在箱子上面' },
+  'under':       { x: 380, y: 404, s: 1,    back: false, box: -136, zh: '在箱子下面' },
+  'next to':     { x: 170, y: 404, s: 1,    back: false, box: 0,    zh: '在箱子旁邊' },
+  'behind':      { x: 440, y: 300, s: .86,  back: true,  box: 0,    zh: '在箱子後面' },
+  'in front of': { x: 380, y: 452, s: 1.12, back: false, box: 0,    zh: '在箱子前面' },
+  'between':     { x: 537, y: 404, s: .95,  back: false, box: 0,    zh: '在箱子和球中間' }
+};
+const PLACES = Object.keys(POS);
+const sentenceOf = p => p === 'between' ? `Momo is ${p} the box and the ball.` : `Momo is ${p} the box.`;
+function sceneSVG(p) {
+  const d = POS[p], by = 404 + d.box;
+  const cat = `<use href="#momo" transform="translate(${d.x},${d.y}) scale(${d.s})"/>`;
+  return `<ellipse cx="400" cy="420" rx="360" ry="34" fill="#ffe8cf"/>
+    <path d="M30 404 Q400 398 770 405" stroke="#4a3b33" stroke-width="5.5" fill="none" stroke-linecap="round" filter="url(#rough)"/>
+    <use href="#ball" transform="translate(650,404)"/><use href="#boxBack" transform="translate(380,${by})"/>
+    ${d.back ? cat : ''}<use href="#boxFront" transform="translate(380,${by})"/>${d.back ? '' : cat}`;
+}
+
+/* ---------- navigation ---------- */
+const TITLES = {
+  home: ["Momo's Where &amp; When", '位置與時間介係詞'],
+  place: ['Where is Momo?', '位置介係詞：點按鈕看 Momo 跑去哪'],
+  time: ['When? Big IN, middle ON, tiny AT', '時間介係詞：點月曆、日曆、時鐘看例子'],
+  g1: ['Game 1 · Where is Momo?', '看圖選答案'],
+  g2: ['Game 2 · Time Sort', 'in / on / at 分一分'],
+  g3: ['Game 3 · Balloon Team', '兩隊合作，送 Momo 回家']
+};
+let current = 'home', chantRun = 0;
+function go(id) {
+  chantRun++; $('#chantBtn').textContent = 'Chant 跟著唸';
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  $('#' + id).classList.add('on'); current = id;
+  $('#vtitle').innerHTML = `${TITLES[id][0]} <small>${TITLES[id][1]}</small>`;
+  if (id === 'time') initTime();
+  if (id === 'g1') startG1();
+  if (id === 'g2') startG2();
+  if (id === 'g3') startG3();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); go(b.dataset.go); });
+$('#homeBtn').onclick = () => { closeModal(); go('home'); };
+$('#musicBtn').onclick = toggleMusic;
+$('#fsBtn').onclick = () => {
+  if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+  else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+};
+
+/* ---------- PLACE learn: animated Momo ---------- */
+let cur = { x: 170, y: 404, s: 1, box: 0 }, curPos = 'next to', anim = 0;
+const cat = $('#pCat');
+function setScene(o) {
+  cat.setAttribute('transform', `translate(${o.x},${o.y}) scale(${o.s})`);
+  const bt = `translate(380,${404 + o.box})`;
+  $('#pBoxBack').setAttribute('transform', bt); $('#pBoxFront').setAttribute('transform', bt);
+}
+function movePlace(p, speak = true) {
+  const t = POS[p], f = { ...cur }, id = ++anim, dur = 750, t0 = performance.now();
+  if (!t.back) $('#slotFront').appendChild(cat);
+  const dist = Math.hypot(t.x - f.x, t.y - f.y);
+  const hop = dist < 5 ? 40 : Math.min(150, 70 + dist * .3);
+  function frame(now) {
+    if (id !== anim) return;
+    let k = Math.min(1, (now - t0) / dur);
+    const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    if (t.back && k > .55) $('#slotBack').appendChild(cat);
+    setScene({ x: f.x + (t.x - f.x) * e, y: f.y + (t.y - f.y) * e - hop * Math.sin(Math.PI * k), s: f.s + (t.s - f.s) * e, box: f.box + (t.box - f.box) * e });
+    if (k < 1) requestAnimationFrame(frame); else { cur = { x: t.x, y: t.y, s: t.s, box: t.box }; }
+  }
+  requestAnimationFrame(frame);
+  curPos = p;
+  $('#pSent').innerHTML = sentenceOf(p).replace(p, `<b>${p}</b>`);
+  $('#pZh').textContent = 'Momo ' + t.zh;
+  document.querySelectorAll('#pBtns .btn').forEach(b => b.classList.toggle('sel', b.dataset.p === p));
+  sfx.pop();
+  if (speak) say(sentenceOf(p));
+}
+const BTN_COL = ['var(--pink)', 'var(--blue)', 'var(--yellow)', 'var(--mint)', 'var(--lav)', 'var(--peach)', '#ffd9e6'];
+$('#pBtns').innerHTML = PLACES.map((p, i) => `<button class="btn" data-p="${p}" style="background:${BTN_COL[i]}">${p}<small>${POS[p].zh.replace('在', '').replace('箱子', '')}</small></button>`).join('');
+document.querySelectorAll('#pBtns .btn').forEach(b => b.onclick = () => { chantRun++; $('#chantBtn').textContent = 'Chant 跟著唸'; movePlace(b.dataset.p); });
+$('#pSpk').onclick = () => say(sentenceOf(curPos));
+$('#chantBtn').onclick = async () => {
+  const my = ++chantRun;
+  if ($('#chantBtn').textContent.startsWith('Stop')) { $('#chantBtn').textContent = 'Chant 跟著唸'; return; }
+  $('#chantBtn').textContent = 'Stop 停止';
+  for (const p of PLACES) {
+    if (my !== chantRun) return;
+    movePlace(p, false);
+    say(`${p}, ${p}! ${sentenceOf(p)}`, .85);
+    await sleep(3600);
+  }
+  if (my === chantRun) $('#chantBtn').textContent = 'Chant 跟著唸';
+};
+$('#hideBtn').onclick = () => {
+  chantRun++; $('#chantBtn').textContent = 'Chant 跟著唸';
+  const p = pick(PLACES.filter(x => x !== curPos));
+  movePlace(p, false);
+  $('#pSent').innerHTML = 'Where is Momo? Momo is <b>&nbsp;?&nbsp;</b> the box.';
+  $('#pZh').textContent = '請學生說說看，再點按鈕確認';
+  say('Where is Momo?');
+};
+
+/* ---------- TIME learn ---------- */
+const TIME = {
+  in: { t: 'IN 大月曆 Big IN：大大的一段時間', tip: '月份、季節、年份，還有 the morning / the afternoon / the evening',
+        ex: ['in July', 'in December', 'in summer', 'in winter', 'in 2027', 'in the morning', 'in the afternoon', 'in the evening'] },
+  on: { t: 'ON 日曆 Middle ON：一整天', tip: '星期幾、日期、特別的日子',
+        ex: ['on Monday', 'on Friday', 'on Sunday', 'on May 5th', 'on my birthday', 'on Christmas Day'] },
+  at: { t: 'AT 小時鐘 Tiny AT：一個小小的時間點', tip: '幾點幾分、noon（中午）、night（晚上）、midnight（半夜）',
+        ex: ['at 7:00', 'at 3:30', 'at noon', 'at night', 'at midnight', 'at lunchtime'] }
+};
+const MONS = [['in', '#monIN', 170, 1.25], ['on', '#monON', 430, .95], ['at', '#monAT', 615, .62]];
+function monsterRow(svgSel, ground, extra) {
+  return MONS.map(([k, id, x, s]) =>
+    `<g transform="translate(${x},${ground}) scale(${s})"><g class="mon" data-k="${k}"><use href="${id}"/></g></g>`).join('') + (extra || '');
+}
+let timeInit = false;
+function initTime() {
+  if (timeInit) return; timeInit = true;
+  const funnel = `
+    <g filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round">
+      <path d="M740 70 L990 70 L948.3 180 L781.7 180 Z" fill="#a9d8f7"/>
+      <path d="M781.7 180 L948.3 180 L906.7 290 L823.3 290 Z" fill="#ffbccb"/>
+      <path d="M823.3 290 L906.7 290 L865 400 Z" fill="#ffe08a"/>
+    </g>
+    <g font-family="Fredoka,sans-serif" text-anchor="middle" fill="#4a3b33">
+      <text x="865" y="45" font-size="26" font-weight="700">Time Funnel</text>
+      <text x="865" y="122" font-size="38" font-weight="700">IN</text><text x="865" y="160" font-size="22">月 季節 年</text>
+      <text x="865" y="232" font-size="32" font-weight="700">ON</text><text x="865" y="265" font-size="19">星期 日期</text>
+      <text x="865" y="324" font-size="24" font-weight="700">AT</text><text x="865" y="348" font-size="15">幾點</text>
+    </g>`;
+  $('#tStage').innerHTML = `<path d="M20 412 Q360 405 700 413" stroke="#4a3b33" stroke-width="5.5" fill="none" stroke-linecap="round" filter="url(#rough)"/>` + monsterRow('#tStage', 410, funnel);
+  document.querySelectorAll('#tStage .mon').forEach(m => m.onclick = () => selTime(m.dataset.k));
+  selTime('in', false);
+}
+function selTime(k, speak = true) {
+  const d = TIME[k];
+  $('#tTitle').textContent = d.t; $('#tTip').textContent = d.tip;
+  $('#tChips').innerHTML = d.ex.map(e => `<button class="chip" style="background:${k === 'in' ? 'var(--blue)' : k === 'on' ? 'var(--pink)' : 'var(--yellow)'}">${e}</button>`).join('');
+  document.querySelectorAll('#tChips .chip').forEach(c => c.onclick = () => { sfx.pop(); say(c.textContent); });
+  document.querySelectorAll('#tStage .mon').forEach(m => { m.classList.remove('hi', 'chomp'); if (m.dataset.k === k) { void m.getBBox(); m.classList.add('chomp'); setTimeout(() => m.classList.add('hi'), 560); } });
+  if (speak) { sfx.chomp(); say(k === 'in' ? 'Big IN!' : k === 'on' ? 'Middle ON!' : 'Tiny AT!'); }
+}
+$('#hookBtn').onclick = async () => {
+  for (const k of ['in', 'on', 'at']) { selTime(k, false); sfx.chomp(); await sleep(650); }
+  say('Big IN, middle ON, tiny AT!', .8);
+};
+
+/* ---------- stars HUD ---------- */
+function hud(sel, n, total) {
+  let h = '';
+  for (let i = 0; i < total; i++) h += `<svg viewBox="0 0 24 24"><use href="#star" fill="${i < n ? '#ffd45c' : '#fff'}"/></svg>`;
+  $(sel).innerHTML = h;
+}
+function burst() {
+  const cols = ['#ffc2cf', '#b3defa', '#ffe594', '#c4ecd3', '#ddd0f7'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.classList.add('confetti');
+    const sz = 18 + Math.random() * 26;
+    s.style.cssText = `left:${Math.random() * 100}vw;width:${sz}px;height:${sz}px;animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * .6}s`;
+    s.innerHTML = Math.random() < .5 ? `<use href="#star" fill="${pick(cols)}"/>` : `<circle cx="12" cy="12" r="8" fill="${pick(cols)}" stroke="#4a3b33" stroke-width="2"/>`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5000);
+  }
+}
+let againFn = null;
+function openModal(title, text, pic, again) {
+  $('#mTitle').textContent = title; $('#mText').textContent = text; $('#mPic').innerHTML = pic;
+  againFn = again; $('#modal').classList.add('on');
+}
+function closeModal() { $('#modal').classList.remove('on'); }
+$('#mAgain').onclick = () => { closeModal(); againFn && againFn(); };
+$('#mHome').onclick = () => { closeModal(); go('home'); };
+const happyPic = `<use href="#cloud" transform="translate(80,90) scale(.6)" fill="#fff"/><use href="#cloud" transform="translate(330,70) scale(.5)" fill="#fff"/>
+  <use href="#monIN" transform="translate(110,235) scale(.55)"/><use href="#momo" transform="translate(210,235) scale(.95)"/><use href="#monON" transform="translate(295,235) scale(.42)"/><use href="#monAT" transform="translate(355,235) scale(.3)"/>`;
+
+/* ---------- GAME 1: Where is Momo? ---------- */
+const G1N = 10; let g1 = {};
+function startG1() { g1 = { i: 0, score: 0, list: shuffle([...PLACES, ...shuffle(PLACES)]).slice(0, G1N), tries: 0 }; nextG1(); }
+function nextG1() {
+  if (g1.i >= G1N) { sfx.win(); burst(); openModal('Great job!', `你拿到 ${g1.score} / ${G1N} 顆星星`, happyPic, startG1); return; }
+  hud('#g1hud', g1.score, G1N);
+  const ans = g1.list[g1.i]; g1.tries = 0;
+  $('#g1Stage').innerHTML = sceneSVG(ans);
+  const opts = shuffle([ans, ...shuffle(PLACES.filter(p => p !== ans)).slice(0, 2)]);
+  $('#g1Opts').innerHTML = opts.map((p, i) => `<button class="btn" style="background:${BTN_COL[i]};font-size:2rem" data-p="${p}">${p}</button>`).join('');
+  document.querySelectorAll('#g1Opts .btn').forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    if (b.dataset.p === ans) {
+      b.classList.add('good'); sfx.good(); if (g1.tries === 0) g1.score++;
+      hud('#g1hud', g1.score, G1N); say(sentenceOf(ans));
+      document.querySelectorAll('#g1Opts .btn').forEach(x => x.disabled = true);
+      g1.i++; setTimeout(nextG1, 2300);
+    } else { b.classList.add('bad'); b.disabled = true; g1.tries++; sfx.bad(); }
+  });
+  setTimeout(() => say('Where is Momo?'), 300);
+}
+
+/* ---------- GAME 2: Monster Snack ---------- */
+const SNACKS = [
+  ['July', 'in'], ['December', 'in'], ['summer', 'in'], ['winter', 'in'], ['spring', 'in'], ['2027', 'in'], ['the morning', 'in'], ['the evening', 'in'], ['the afternoon', 'in'], ['March', 'in'],
+  ['Monday', 'on'], ['Friday', 'on'], ['Sunday', 'on'], ['Saturday', 'on'], ['my birthday', 'on'], ['May 5th', 'on'], ['Christmas Day', 'on'], ['Children’s Day', 'on'],
+  ['7:00', 'at'], ['8:30', 'at'], ['noon', 'at'], ['night', 'at'], ['midnight', 'at'], ['3 o’clock', 'at'], ['lunchtime', 'at'], ['6:15', 'at']
+];
+const G2N = 12; let g2 = {};
+function startG2() {
+  const byK = k => shuffle(SNACKS.filter(s => s[1] === k)).slice(0, 4);
+  g2 = { i: 0, score: 0, list: shuffle([...byK('in'), ...byK('on'), ...byK('at')]), tries: 0, lock: false };
+  $('#g2Stage').innerHTML = `<path d="M20 362 Q500 355 980 363" stroke="#4a3b33" stroke-width="5.5" fill="none" stroke-linecap="round" filter="url(#rough)"/>` +
+    MONS.map(([k, id], i) => `<g transform="translate(${[190, 500, 810][i]},360) scale(${[1.05, 1.05, 1.05][i]})"><g class="mon" data-k="${k}"><use href="${id}"/></g></g>`).join('');
+  document.querySelectorAll('#g2Stage .mon').forEach(m => m.onclick = () => feed(m));
+  nextG2();
+}
+function nextG2() {
+  if (g2.i >= G2N) { sfx.win(); burst(); openModal('Super!', `全部分好了！你拿到 ${g2.score} / ${G2N} 顆星星`, happyPic, startG2); return; }
+  hud('#g2hud', g2.score, G2N);
+  const w = $('#g2Word'); w.classList.remove('fly'); w.textContent = g2.list[g2.i][0];
+  g2.tries = 0; g2.lock = false;
+}
+function feed(m) {
+  if (g2.lock) return;
+  const [word, ans] = g2.list[g2.i];
+  m.classList.remove('chomp', 'no'); void m.getBBox();
+  if (m.dataset.k === ans) {
+    g2.lock = true; if (g2.tries === 0) g2.score++;
+    m.classList.add('chomp'); sfx.chomp(); setTimeout(sfx.good, 250);
+    $('#g2Word').textContent = `${ans} ${word}`; say(`${ans} ${word}`);
+    hud('#g2hud', g2.score, G2N);
+    setTimeout(() => $('#g2Word').classList.add('fly'), 1300);
+    g2.i++; setTimeout(nextG2, 1900);
+  } else { g2.tries++; m.classList.add('no'); sfx.bad(); }
+}
+
+/* ---------- GAME 3: Balloon Team (co-op) ---------- */
+const TQ = [
+  ['I get up', '7:00.', 'at', 'clock', '7:00'], ['My birthday is', 'June.', 'in', 'cal', 'JUNE'],
+  ['We have English', 'Monday.', 'on', 'cal', 'MON'], ['I go to bed', 'night.', 'at', 'moon'],
+  ['It snows', 'winter.', 'in', 'snow'], ['I eat lunch', 'noon.', 'at', 'clock', '12:00'],
+  ['We play soccer', 'Saturday.', 'on', 'cal', 'SAT'], ['I read books', 'the evening.', 'in', 'moon'],
+  ['Christmas is', 'December.', 'in', 'cal', 'DEC'], ['School starts', '8:00.', 'at', 'clock', '8:00'],
+  ['I swim', 'summer.', 'in', 'sun'], ['See you', 'Friday!', 'on', 'cal', 'FRI'],
+  ['The party is', 'May 5th.', 'on', 'cal', 'MAY 5'], ['I eat breakfast', 'the morning.', 'in', 'sun']
+];
+function timePic(q) {
+  const [, , , kind, label] = q;
+  if (kind === 'clock') {
+    const [h, mm] = label.split(':').map(Number), ha = ((h % 12) + mm / 60) * 30, ma = mm * 6;
+    const hx = 200 + 34 * Math.sin(ha * Math.PI / 180), hy = 90 - 34 * Math.cos(ha * Math.PI / 180);
+    const mx = 200 + 54 * Math.sin(ma * Math.PI / 180), my = 90 - 54 * Math.cos(ma * Math.PI / 180);
+    return `<g filter="url(#rough)" stroke="#4a3b33" stroke-width="4" stroke-linecap="round"><circle cx="200" cy="90" r="76" fill="#fff"/>
+      <circle cx="200" cy="90" r="64" fill="#fff6d6" stroke-width="2"/>
+      <line x1="200" y1="90" x2="${hx}" y2="${hy}" stroke-width="7"/><line x1="200" y1="90" x2="${mx}" y2="${my}" stroke-width="6"/>
+      <circle cx="200" cy="90" r="6" fill="#ff9fb3"/></g>
+      <text x="200" y="38" text-anchor="middle" font-size="16" font-family="Fredoka">12</text><text x="200" y="152" text-anchor="middle" font-size="16" font-family="Fredoka">6</text>`;
+  }
+  if (kind === 'cal') return `<g filter="url(#rough)" stroke="#4a3b33" stroke-width="4" stroke-linejoin="round"><rect x="125" y="20" width="150" height="145" rx="14" fill="#fff"/>
+      <rect x="125" y="20" width="150" height="45" rx="14" fill="#ffbccb"/><path d="M160 10 v22 M240 10 v22" stroke-linecap="round"/></g>
+      <text x="200" y="125" text-anchor="middle" font-size="${label.length > 4 ? 34 : 42}" font-weight="700" font-family="Fredoka" fill="#4a3b33">${label}</text>`;
+  if (kind === 'moon') return `<g filter="url(#rough)" stroke="#4a3b33" stroke-width="4" stroke-linejoin="round"><rect x="90" y="15" width="220" height="150" rx="24" fill="#5c5a8f"/>
+      <path d="M215 45 a42 42 0 1 0 38 62 a34 34 0 1 1 -38 -62 Z" fill="#ffe594"/></g><g fill="#fff"><circle cx="130" cy="50" r="4"/><circle cx="160" cy="120" r="3"/><circle cx="280" cy="45" r="4"/></g>`;
+  if (kind === 'snow') return `<g filter="url(#rough)" stroke="#4a3b33" stroke-width="4"><rect x="90" y="15" width="220" height="150" rx="24" fill="#dff1ff"/>
+      <circle cx="200" cy="128" r="32" fill="#fff"/><circle cx="200" cy="74" r="24" fill="#fff"/><path d="M193 75 l14 0" stroke="#ff9f5a" stroke-width="6" stroke-linecap="round"/></g>
+      <g fill="#fff" stroke="#4a3b33" stroke-width="2"><circle cx="120" cy="45" r="6"/><circle cx="280" cy="60" r="6"/><circle cx="260" cy="120" r="5"/></g>`;
+  return `<g filter="url(#rough)" stroke="#4a3b33" stroke-width="4" stroke-linecap="round"><rect x="90" y="15" width="220" height="150" rx="24" fill="#fff4cf"/>
+      <circle cx="200" cy="90" r="38" fill="#ffd45c"/><path d="M200 30 v-8 M200 158 v-8 M140 90 h-10 M270 90 h-10 M158 48 l-7 -7 M242 132 l7 7 M242 48 l7 -7 M158 132 l-7 7"/>
+      <path d="M186 90 q5 -6 10 0 M204 90 q5 -6 10 0" fill="none" stroke-width="3"/></g>`;
+}
+const GOAL = 10, STORM_MAX = 5;
+let g3 = {};
+function startG3() {
+  g3 = { prog: 0, storm: 0, places: shuffle([...PLACES, ...shuffle(PLACES)]), times: shuffle(TQ), r: 0, over: false };
+  drawSky(); roundG3();
+}
+function drawSky() {
+  const bx = 90 + g3.prog * (720 / GOAL), sx = -40 + g3.storm * (bx / (STORM_MAX + .6));
+  const dark = Math.min(1, g3.storm / STORM_MAX);
+  const grey = `rgb(${Math.round(230 - 110 * dark)},${Math.round(230 - 110 * dark)},${Math.round(240 - 100 * dark)})`;
+  let dots = '';
+  for (let i = 0; i <= GOAL; i++) dots += `<circle cx="${90 + i * 72}" cy="182" r="${i <= g3.prog ? 8 : 5}" fill="${i <= g3.prog ? '#ff9fb3' : '#fff'}" stroke="#4a3b33" stroke-width="2"/>`;
+  $('#sky').innerHTML = `
+    <use href="#cloud" transform="translate(560,70) scale(.5)" fill="#fff"/><use href="#cloud" transform="translate(330,50) scale(.4)" fill="#fff"/>
+    <g transform="translate(930,170)" filter="url(#rough)" stroke="#4a3b33" stroke-width="5.5" stroke-linejoin="round">
+      <use href="#cloud" transform="translate(0,6) scale(.85)" fill="#fff"/>
+      <path d="M-34 -30 L0 -64 L34 -30 Z" fill="#ff9fb3"/><rect x="-28" y="-30" width="56" height="34" fill="#fff4cf"/><rect x="-8" y="-16" width="16" height="20" fill="#b3defa"/>
+    </g>
+    <text x="930" y="196" text-anchor="middle" font-size="18" font-weight="700" font-family="Fredoka" fill="#4a3b33">HOME</text>
+    ${dots}
+    <g transform="translate(${sx},95) scale(${.75 + dark * .35})"><use href="#cloud" fill="${grey}"/>
+      ${g3.storm > 0 ? `<path d="M-10 0 L-24 30 L-8 30 L-20 58" fill="none" stroke="#ffd45c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      <path d="M-30 -30 q6 -6 12 0 M2 -30 q6 -6 12 0" fill="none" stroke="#4a3b33" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="translate(${bx},165)"><g style="animation:hop 2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%"><use href="#balloon" transform="scale(.95)"/></g></g>`;
+}
+function roundG3() {
+  if (g3.over) return;
+  g3.aDone = false; g3.bDone = false; g3.helped = { a: false, b: false };
+  const p = g3.places[g3.r % g3.places.length], q = g3.times[g3.r % g3.times.length];
+  g3.pAns = p; g3.tAns = q[2]; g3.q = q;
+  $('#aScene').innerHTML = sceneSVG(p);
+  $('#aQ').innerHTML = `Momo is <span class="blank">&nbsp;</span> the box${p === 'between' ? ' and the ball' : ''}.`;
+  const aOpts = shuffle([p, ...shuffle(PLACES.filter(x => x !== p)).slice(0, 2)]);
+  $('#aOpts').innerHTML = aOpts.map((o, i) => `<button class="btn" data-v="${o}" style="background:${BTN_COL[i]}">${o}</button>`).join('');
+  $('#bPic').innerHTML = timePic(q);
+  $('#bQ').innerHTML = `${q[0]} <span class="blank">&nbsp;</span> ${q[1]}`;
+  $('#bOpts').innerHTML = ['in', 'on', 'at'].map((o, i) => `<button class="btn" data-v="${o}" style="background:${['var(--blue)', 'var(--pink)', 'var(--yellow)'][i]};font-size:2rem;min-width:4.5em">${o}</button>`).join('');
+  ['A', 'B'].forEach(T => { $('#team' + T).classList.remove('done'); $('#bub' + T).classList.remove('on'); });
+  $('#aHelp').disabled = true; $('#bHelp').disabled = true;
+  document.querySelectorAll('#aOpts .btn').forEach(b => b.onclick = () => answerG3('a', b));
+  document.querySelectorAll('#bOpts .btn').forEach(b => b.onclick = () => answerG3('b', b));
+}
+function answerG3(side, b) {
+  if (g3.over || b.disabled || g3[side + 'Done']) return;
+  const ans = side === 'a' ? g3.pAns : g3.tAns;
+  if (b.dataset.v === ans) {
+    b.classList.add('good'); sfx.good();
+    g3[side + 'Done'] = true; g3.prog++;
+    const box = side === 'a' ? '#teamA' : '#teamB';
+    $(box).classList.add('done');
+    $(box + ' .blank').textContent = ans;
+    document.querySelectorAll(`#${side}Opts .btn`).forEach(x => x.disabled = true);
+    say(side === 'a' ? sentenceOf(ans) : `${g3.q[0]} ${ans} ${g3.q[1]}`);
+    const other = side === 'a' ? 'b' : 'a';
+    if (!g3[other + 'Done'] && !g3.helped[other]) $('#' + side + 'Help').disabled = false;
+    drawSky();
+    if (g3.prog >= GOAL) return endG3(true);
+    if (g3.aDone && g3.bDone) { g3.r++; setTimeout(roundG3, 2600); }
+  } else {
+    b.classList.add('bad'); b.disabled = true; sfx.bad();
+    g3.storm++; drawSky();
+    if (g3.storm >= STORM_MAX) endG3(false);
+  }
+}
+function helpG3(from) {
+  const to = from === 'a' ? 'b' : 'a';
+  if (g3[to + 'Done'] || g3.helped[to]) return;
+  const ans = to === 'a' ? g3.pAns : g3.tAns;
+  const wrong = [...document.querySelectorAll(`#${to}Opts .btn`)].filter(b => !b.disabled && b.dataset.v !== ans);
+  if (!wrong.length) return;
+  const w = pick(wrong); w.classList.add('bad'); w.disabled = true;
+  g3.helped[to] = true; $('#' + from + 'Help').disabled = true; sfx.help();
+  const bub = $('#bub' + to.toUpperCase()); bub.classList.add('on'); setTimeout(() => bub.classList.remove('on'), 1800);
+}
+$('#aHelp').onclick = () => helpG3('a');
+$('#bHelp').onclick = () => helpG3('b');
+function endG3(win) {
+  g3.over = true;
+  setTimeout(() => {
+    if (win) { sfx.win(); burst(); openModal('We did it together!', 'Team A + Team B 一起把 Momo 送回家了！', happyPic, startG3); }
+    else { sfx.bad(); openModal('Oh no, the storm!', '暴風雲來了，兩隊再合作一次吧！', `<use href="#cloud" transform="translate(200,110) scale(1.3)" fill="#c9c6d9"/><use href="#balloon" transform="translate(200,235) scale(.8)"/>`, startG3); }
+  }, 1200);
+}
+
+/* keyboard shortcuts for teacher: M music, F fullscreen, H home */
+document.addEventListener('keydown', e => {
+  if (e.key === 'm' || e.key === 'M') toggleMusic();
+  if (e.key === 'f' || e.key === 'F') $('#fsBtn').click();
+  if (e.key === 'h' || e.key === 'H') { closeModal(); go('home'); }
+});
+</script>
+</body>
+</html>
